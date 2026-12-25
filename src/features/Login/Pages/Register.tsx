@@ -1,33 +1,47 @@
-import { Box, Button, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, TextField, Typography } from "@mui/material";
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   useAuth,
   type RegisterData,
 } from "../../../context/AuthContext/useAuth";
+import { validateRegister, type AuthFieldErrors } from "../../../domain/auth";
+
+interface RegisterLocationState {
+  from?: string;
+}
 
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as RegisterLocationState | null)?.from ?? "/";
   const [form, setForm] = useState<RegisterData>({
     name: "",
     email: "",
     password: "",
   });
+  const [errors, setErrors] = useState<AuthFieldErrors>({});
+  const [formError, setFormError] = useState("");
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
     const { name, value } = event.target;
     setForm((previous) => ({ ...previous, [name]: value }));
+    setErrors((previous) => ({ ...previous, [name]: undefined }));
+    setFormError("");
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    const result = register(form);
+    const nextErrors = validateRegister(form);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
 
+    const result = register(form);
     if (result.success) {
-      navigate("/");
+      navigate(from, { replace: true });
     } else {
-      alert(result.message);
+      setFormError(result.message);
     }
   };
 
@@ -44,9 +58,10 @@ export default function Register() {
       <Box
         component="form"
         onSubmit={handleSubmit}
+        noValidate
         sx={{
           width: "100%",
-          maxWidth: 350,
+          maxWidth: 380,
           p: 3,
           boxShadow: 3,
           borderRadius: 2,
@@ -56,21 +71,32 @@ export default function Register() {
         }}
       >
         <Typography variant="h5" component="h1" textAlign="center">
-          Criar Conta
+          Criar conta
         </Typography>
+        <Alert severity="info">
+          Cadastro demonstrativo, sem backend nesta fase. Guardamos no navegador
+          apenas seu nome e e-mail para manter a sessão; a senha não é salva.
+        </Alert>
+        {formError && <Alert severity="error">{formError}</Alert>}
         <TextField
           label="Nome"
           name="name"
           value={form.name}
+          autoComplete="name"
           onChange={handleChange}
+          error={Boolean(errors.name)}
+          helperText={errors.name}
           fullWidth
         />
         <TextField
-          label="Email"
+          label="E-mail"
           name="email"
           type="email"
           value={form.email}
+          autoComplete="email"
           onChange={handleChange}
+          error={Boolean(errors.email)}
+          helperText={errors.email}
           fullWidth
         />
         <TextField
@@ -78,14 +104,20 @@ export default function Register() {
           name="password"
           type="password"
           value={form.password}
+          autoComplete="new-password"
           onChange={handleChange}
+          error={Boolean(errors.password)}
+          helperText={errors.password ?? "Mínimo de 6 caracteres."}
           fullWidth
         />
         <Button type="submit" variant="contained" size="large">
           Cadastrar
         </Button>
         <Typography variant="body2" textAlign="center">
-          Já tem conta? <Link to="/login">Entrar</Link>
+          Já tem conta?{" "}
+          <Link to="/login" state={{ from }}>
+            Entrar
+          </Link>
         </Typography>
       </Box>
     </Box>
