@@ -1,166 +1,97 @@
-# 🛒 ShopCart - E-commerce em React
+# ShopCart — e-commerce demonstrativo em React e TypeScript
 
-Aplicação de e-commerce desenvolvida com React, como proposta prática do curso de React ofertado pela Unifel.
+Aplicação de e-commerce desenvolvida originalmente como proposta prática do curso de React da Unifel e evoluída com TypeScript, busca e filtros, favoritos, persistência no navegador, checkout demonstrativo validado, testes automatizados e CI.
 
-O projeto simula uma loja virtual completa, com listagem de produtos, carrinho de compras, autenticação de usuários e fluxo de checkout.
+> Nesta fase, os produtos vêm da [FakeStore API](https://fakestoreapi.com/). Os preços em dólar são convertidos para reais pela cotação fixa e demonstrativa de **US$ 1 = R$ 5,00**, declarada na interface. Nenhum pedido ou pagamento real é realizado.
 
----
+## Prévia
 
-## 🚀 Tecnologias utilizadas
+![Home da ShopCart em desktop](docs/images/home-desktop.png)
 
-- React
-- React Router DOM
-- Material UI (MUI)
+<p align="center">
+  <img src="docs/images/home-mobile.png" alt="Home da ShopCart em mobile" width="390" />
+</p>
+
+![Catálogo da ShopCart em desktop](docs/images/catalogo-desktop.png)
+
+## Funcionalidades
+
+- Catálogo com busca sem acento por título, categoria e descrição.
+- Filtro por categoria em português e ordenação por relevância, preço, nome e avaliação.
+- Busca, categoria e ordenação refletidas na URL.
+- Estados de carregamento, erro com nova tentativa e nenhum resultado.
+- Página de produto com categoria, avaliação, quantidade e favoritos.
+- Carrinho lateral com total em centavos, badge por total de unidades e limpeza do carrinho.
+- Favoritos com página própria.
+- Carrinho, favoritos e sessão demonstrativa persistentes no navegador, com validação dos dados salvos.
+- Cadastro e login demonstrativos com validação; a senha nunca é salva no navegador.
+- Checkout protegido, com endereço validado, CEP formatado, forma de pagamento demonstrativa e confirmação sem coleta de dados financeiros.
+- Tema Material UI em azul, hero sem marca de terceiros, layout responsivo, foco visível, rótulos acessíveis e rotas carregadas sob demanda.
+- Página 404 e páginas informativas de sobre, ajuda e privacidade.
+
+## Tecnologias
+
+- React 19
+- TypeScript strict
 - Vite
+- React Router
+- Material UI
 - Context API
+- Vitest e Testing Library
+- ESLint e Prettier
+- GitHub Actions
 
----
-
-## 📦 Funcionalidades
-
-### 🏠 Home
-
-- Listagem de produtos consumidos de API fake
-- Busca de produtos por nome
-- Hero section com destaque visual
-
-### 🛍️ Carrinho
-
-- Adicionar produtos ao carrinho
-- Incrementar e decrementar quantidade
-- Remover itens
-- Cálculo automático do total
-- Drawer lateral responsivo
-
-### 🔐 Autenticação (Mock)
-
-- Login de usuário
-- Cadastro de usuário
-- Controle de sessão com Context API
-
-### 🧾 Checkout
-
-- Rota protegida (apenas usuários logados)
-- Redirecionamento automático para login
-- Retorno automático ao checkout após autenticação
-
-### 📄 Produto
-
-- Página de detalhes do produto
-- Layout responsivo e organizado
-
----
-
-## 🧠 Arquitetura do projeto
-
-O projeto segue uma estrutura baseada em **feature-based architecture**, separando responsabilidades por domínio:
-
-```
-src/
-    Layout/
-      Header.jsx
-      Footer.jsx
-
-  context/
-    AuthContext.jsx
-    CartContext.jsx
-
-  features/
-    home/
-    product/
-    cart/
-    auth/
-    checkout/
-
-  routes/
-    PrivateRoute.jsx
-
-  utils/
-    formatCurrency.js
-
-  assets/
-```
-
----
-
-## 🔐 Controle de acesso
-
-- Implementado com `PrivateRoute`
-- Usuários não autenticados são redirecionados para login
-- Após login, o usuário retorna automaticamente para a rota desejada
-
----
-
-## 💡 Boas práticas aplicadas
-
-- Separação de responsabilidades
-- Componentização reutilizável
-- Context API para estado global
-- Layout responsivo com Material UI
-- Controle de rotas com React Router
-- Estrutura escalável para crescimento do projeto
-
----
-
-## ▶️ Como rodar o projeto
+## Como rodar
 
 ```bash
-# Clonar repositório
 git clone https://github.com/vandersant7/shopcart-react.git
-
-# Acessar pasta
 cd shopcart-react
-
-# Instalar dependências
 npm install
-
-# Rodar o projeto
 npm run dev
 ```
 
----
+## Scripts
 
-## 📸 Preview
+```bash
+npm run dev        # ambiente de desenvolvimento
+npm run lint       # análise estática
+npm run typecheck  # verificação de tipos
+npm test           # testes automatizados
+npm run build      # typecheck + build de produção
+npm run preview    # prévia do build
+npm run format     # formatação com Prettier
+```
 
+## Estrutura principal
 
-<div align="center">
-    <img src="src/assets/images/printscreen_desktop.webp" alt="Desktop Screenshot" width="50%"/>
-</div>
-<br />
-<div align="center">
-    <img src="src/assets/images/printscreen_mobile.webp" alt="Mobile Screenshot" width="50%"/>
-</div>
+```text
+src/
+  components/   componentes reutilizáveis
+  context/      autenticação, carrinho, favoritos e feedback
+  domain/       regras de catálogo, dinheiro, carrinho, validações e persistência
+  features/     home, produto, carrinho, favoritos, login, checkout e páginas informativas
+  layout/       header, footer e layout principal
+  routes/       rotas e rota protegida
+  services/     integração validada com a FakeStore API
+  theme/        tema Material UI
+```
 
-## 📚 Sobre o projeto
+## Limitações desta fase
 
-Este projeto foi desenvolvido como parte do curso de React oferecido pela Unifel, com o objetivo de aplicar na prática conceitos fundamentais como:
+- Autenticação e checkout são demonstrativos, sem backend.
+- Contas cadastradas existem apenas durante a sessão da página; somente nome e e-mail são guardados para manter a sessão demonstrativa.
+- Produtos, preços e avaliações dependem da disponibilidade da FakeStore API.
+- A conversão de moeda usa cotação fixa apenas para demonstração.
 
-- Componentização
-- Gerenciamento de estado
-- Navegação entre páginas
-- Integração com APIs
-- Boas práticas de desenvolvimento front-end
+## Próxima fase planejada
 
----
+- Backend em Node.js e Express.
+- PostgreSQL com seed de produtos fake próprios.
+- Autenticação e autorização reais.
+- Aplicação dockerizada.
 
-## 🚀 Melhorias futuras
+## Autor
 
-- Integração com backend real
-- Persistência de dados (localStorage ou API)
-- Sistema de pagamento
-- Validação de formulários
-- Testes automatizados
-- Deploy em produção
+Desenvolvido por **Evandro de Jesus dos Santos**.
 
----
-
-## 👨‍💻 Autor
-
-Desenvolvido por Evandro
-Projeto educacional - Curso de React Unifel
-
----
-
-## 📄 Licença
-
-Este projeto é de uso educacional e não possui fins comerciais.
+Projeto educacional, sem fins comerciais.
