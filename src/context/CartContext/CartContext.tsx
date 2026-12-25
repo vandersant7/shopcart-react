@@ -1,0 +1,72 @@
+import { useState, type ReactNode } from "react";
+import { getCartItemCount, getCartTotal } from "../../domain/cart";
+import type { CartItem, Product } from "../../domain/product";
+import { CartContext } from "./useCart";
+
+interface CartProviderProps {
+  children: ReactNode;
+}
+
+export function CartProvider({ children }: CartProviderProps) {
+  const [cart, setCart] = useState<CartItem[]>([]);
+
+  const addToCart = (product: Product, quantity = 1): void => {
+    const safeQuantity = Math.max(1, Math.floor(quantity));
+
+    setCart((previous) => {
+      const existingItem = previous.find((item) => item.id === product.id);
+
+      if (existingItem) {
+        return previous.map((item) =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + safeQuantity }
+            : item,
+        );
+      }
+
+      return [...previous, { ...product, quantity: safeQuantity }];
+    });
+  };
+
+  const removeFromCart = (productId: number): void => {
+    setCart((previous) => previous.filter((item) => item.id !== productId));
+  };
+
+  const incrementItem = (productId: number): void => {
+    setCart((previous) =>
+      previous.map((item) =>
+        item.id === productId ? { ...item, quantity: item.quantity + 1 } : item,
+      ),
+    );
+  };
+
+  const decrementItem = (productId: number): void => {
+    setCart((previous) =>
+      previous
+        .map((item) =>
+          item.id === productId
+            ? { ...item, quantity: item.quantity - 1 }
+            : item,
+        )
+        .filter((item) => item.quantity > 0),
+    );
+  };
+
+  const getTotal = (): number => getCartTotal(cart);
+
+  return (
+    <CartContext.Provider
+      value={{
+        cart,
+        addToCart,
+        removeFromCart,
+        incrementItem,
+        decrementItem,
+        getTotal,
+        itemCount: getCartItemCount(cart),
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+}
