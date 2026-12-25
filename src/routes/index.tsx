@@ -1,34 +1,52 @@
+import { Box, CircularProgress } from "@mui/material";
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
-import Login from "../features/Login/Pages/Login";
-import Register from "../features/Login/Pages/Register";
-import Checkout from "../features/checkout/Pages/Checkout";
-import Home from "../features/home/pages/Home";
-import ProductDetails from "../features/home/pages/ProductDetails";
-import Favorites from "../features/favorites/pages/Favorites";
-import InfoPage from "../features/info/pages/InfoPage";
-import NotFound from "../features/info/pages/NotFound";
 import PrivateRoute from "./PrivateRoute";
+
+const Home = lazy(() => import("../features/home/pages/Home"));
+const ProductDetails = lazy(
+  () => import("../features/home/pages/ProductDetails"),
+);
+const Login = lazy(() => import("../features/Login/Pages/Login"));
+const Register = lazy(() => import("../features/Login/Pages/Register"));
+const Favorites = lazy(() => import("../features/favorites/pages/Favorites"));
+const InfoPage = lazy(() => import("../features/info/pages/InfoPage"));
+const NotFound = lazy(() => import("../features/info/pages/NotFound"));
+const Checkout = lazy(() => import("../features/checkout/Pages/Checkout"));
+
+function RouteFallback() {
+  return (
+    <Box
+      sx={{ display: "flex", justifyContent: "center", py: 10 }}
+      aria-label="Carregando página"
+    >
+      <CircularProgress />
+    </Box>
+  );
+}
 
 export default function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/product/:id" element={<ProductDetails />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/favoritos" element={<Favorites />} />
-      <Route path="/sobre" element={<InfoPage />} />
-      <Route path="/ajuda" element={<InfoPage />} />
-      <Route path="/privacidade" element={<InfoPage />} />
-      <Route
-        path="/checkout"
-        element={
-          <PrivateRoute>
-            <Checkout />
-          </PrivateRoute>
-        }
-      />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/product/:id" element={<ProductDetails />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/favoritos" element={<Favorites />} />
+        <Route path="/sobre" element={<InfoPage />} />
+        <Route path="/ajuda" element={<InfoPage />} />
+        <Route path="/privacidade" element={<InfoPage />} />
+        <Route
+          path="/checkout"
+          element={
+            <PrivateRoute>
+              <Checkout />
+            </PrivateRoute>
+          }
+        />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   );
 }

@@ -1,5 +1,5 @@
 import { Box, Button, Container, Typography } from "@mui/material";
-import heroImage from "../../../assets/hero.png";
+import heroImage from "../../../assets/hero.webp";
 
 export default function Hero() {
   const scrollToProducts = (): void => {
@@ -15,9 +15,9 @@ export default function Hero() {
         alignItems: "center",
         color: "#fff",
         mb: 4,
-        background: `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url(${heroImage})`,
+        background: `linear-gradient(90deg, rgba(3,20,48,0.72) 0%, rgba(3,20,48,0.35) 55%, rgba(3,20,48,0.08) 100%), url(${heroImage})`,
         backgroundSize: "cover",
-        backgroundPosition: "center",
+        backgroundPosition: { xs: "68% center", md: "center" },
         backgroundRepeat: "no-repeat",
       }}
     >

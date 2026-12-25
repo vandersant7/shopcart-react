@@ -8,7 +8,7 @@ export default function Footer() {
   return (
     <Box
       component="footer"
-      sx={{ backgroundColor: "#1161b1", color: "#fff", py: 3 }}
+      sx={{ backgroundColor: "primary.dark", color: "#fff", py: 3 }}
     >
       <Container maxWidth="lg">
         <Box
