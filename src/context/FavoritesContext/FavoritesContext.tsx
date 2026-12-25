@@ -1,5 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Product } from "../../domain/product";
+import {
+  FAVORITES_STORAGE_KEY,
+  isProduct,
+  readStoredArray,
+  writeStoredValue,
+} from "../../domain/storage";
 import { FavoritesContext } from "./useFavorites";
 
 interface FavoritesProviderProps {
@@ -7,7 +13,13 @@ interface FavoritesProviderProps {
 }
 
 export function FavoritesProvider({ children }: FavoritesProviderProps) {
-  const [favorites, setFavorites] = useState<Product[]>([]);
+  const [favorites, setFavorites] = useState<Product[]>(() =>
+    readStoredArray(FAVORITES_STORAGE_KEY, isProduct),
+  );
+
+  useEffect(() => {
+    writeStoredValue(FAVORITES_STORAGE_KEY, favorites);
+  }, [favorites]);
 
   const isFavorite = (productId: number): boolean =>
     favorites.some((product) => product.id === productId);

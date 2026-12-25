@@ -8,6 +8,7 @@ export interface CartContextValue {
   incrementItem: (productId: number) => void;
   decrementItem: (productId: number) => void;
   getTotal: () => number;
+  clearCart: () => void;
   itemCount: number;
 }
 

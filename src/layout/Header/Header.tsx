@@ -1,4 +1,4 @@
-import { AccountCircle, ShoppingCart } from "@mui/icons-material";
+import { AccountCircle, Favorite, ShoppingCart } from "@mui/icons-material";
 import {
   AppBar,
   Badge,
@@ -12,10 +12,12 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext/useAuth";
 import { useCart } from "../../context/CartContext/useCart";
+import { useFavorites } from "../../context/FavoritesContext/useFavorites";
 import CartDrawer from "../../features/cart/components/CartDrawer";
 
 export default function Header() {
   const { itemCount } = useCart();
+  const { favorites } = useFavorites();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [openCart, setOpenCart] = useState(false);
@@ -34,6 +36,16 @@ export default function Header() {
           </Typography>
 
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <IconButton
+              color="inherit"
+              component={Link}
+              to="/favoritos"
+              aria-label="Abrir favoritos"
+            >
+              <Badge badgeContent={favorites.length} color="error">
+                <Favorite />
+              </Badge>
+            </IconButton>
             <IconButton
               color="inherit"
               aria-label="Abrir carrinho"

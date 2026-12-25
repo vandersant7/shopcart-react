@@ -1,6 +1,12 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { getCartItemCount, getCartTotalCents } from "../../domain/cart";
 import type { CartItem, Product } from "../../domain/product";
+import {
+  CART_STORAGE_KEY,
+  isCartItem,
+  readStoredArray,
+  writeStoredValue,
+} from "../../domain/storage";
 import { CartContext } from "./useCart";
 
 interface CartProviderProps {
@@ -8,7 +14,13 @@ interface CartProviderProps {
 }
 
 export function CartProvider({ children }: CartProviderProps) {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useState<CartItem[]>(() =>
+    readStoredArray(CART_STORAGE_KEY, isCartItem),
+  );
+
+  useEffect(() => {
+    writeStoredValue(CART_STORAGE_KEY, cart);
+  }, [cart]);
 
   const addToCart = (product: Product, quantity = 1): void => {
     const safeQuantity = Math.max(1, Math.floor(quantity));
@@ -54,6 +66,8 @@ export function CartProvider({ children }: CartProviderProps) {
 
   const getTotal = (): number => getCartTotalCents(cart);
 
+  const clearCart = (): void => setCart([]);
+
   return (
     <CartContext.Provider
       value={{
@@ -63,6 +77,7 @@ export function CartProvider({ children }: CartProviderProps) {
         incrementItem,
         decrementItem,
         getTotal,
+        clearCart,
         itemCount: getCartItemCount(cart),
       }}
     >

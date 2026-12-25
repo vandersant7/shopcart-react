@@ -18,7 +18,7 @@ interface CartDrawerProps {
 }
 
 export default function CartDrawer({ open, onClose }: CartDrawerProps) {
-  const { cart, getTotal } = useCart();
+  const { cart, getTotal, clearCart } = useCart();
   const navigate = useNavigate();
 
   return (
@@ -73,6 +73,11 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
               {formatBrlCents(getTotal())}
             </Typography>
           </Box>
+          {cart.length > 0 && (
+            <Button color="error" onClick={clearCart}>
+              Limpar carrinho
+            </Button>
+          )}
           <Button
             variant="contained"
             color="primary"
