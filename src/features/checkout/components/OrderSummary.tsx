@@ -1,6 +1,6 @@
 import { Box, Divider, Typography } from "@mui/material";
 import { useCart } from "../../../context/CartContext/useCart";
-import { formatCurrency } from "../../../utils/formatCurrency";
+import { formatBrlCents } from "../../../domain/money";
 
 export default function OrderSummary() {
   const { cart, getTotal } = useCart();
@@ -23,13 +23,15 @@ export default function OrderSummary() {
           <Typography>
             {item.title} x{item.quantity}
           </Typography>
-          <Typography>{formatCurrency(item.price * item.quantity)}</Typography>
+          <Typography>
+            {formatBrlCents(item.priceBrlCents * item.quantity)}
+          </Typography>
         </Box>
       ))}
       <Divider sx={{ my: 2 }} />
       <Box display="flex" justifyContent="space-between">
         <Typography fontWeight="bold">Total:</Typography>
-        <Typography fontWeight="bold">{formatCurrency(getTotal())}</Typography>
+        <Typography fontWeight="bold">{formatBrlCents(getTotal())}</Typography>
       </Box>
     </Box>
   );

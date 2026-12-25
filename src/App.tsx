@@ -1,6 +1,7 @@
 import { AuthProvider } from "./context/AuthContext/AuthContext";
 import { CartProvider } from "./context/CartContext/CartContext";
 import { FavoritesProvider } from "./context/FavoritesContext/FavoritesContext";
+import { FeedbackProvider } from "./context/FeedbackContext/FeedbackContext";
 import MainLayout from "./layout/MainLayout";
 import AppRoutes from "./routes";
 
@@ -9,9 +10,11 @@ export default function App() {
     <AuthProvider>
       <CartProvider>
         <FavoritesProvider>
-          <MainLayout>
-            <AppRoutes />
-          </MainLayout>
+          <FeedbackProvider>
+            <MainLayout>
+              <AppRoutes />
+            </MainLayout>
+          </FeedbackProvider>
         </FavoritesProvider>
       </CartProvider>
     </AuthProvider>

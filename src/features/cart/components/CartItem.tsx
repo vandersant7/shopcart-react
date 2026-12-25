@@ -4,7 +4,7 @@ import RemoveIcon from "@mui/icons-material/Remove";
 import { Box, CardMedia, IconButton, Typography } from "@mui/material";
 import { useCart } from "../../../context/CartContext/useCart";
 import type { CartItem as CartItemType } from "../../../domain/product";
-import { formatCurrency } from "../../../utils/formatCurrency";
+import { formatBrlCents } from "../../../domain/money";
 
 interface CartItemProps {
   item: CartItemType;
@@ -26,7 +26,7 @@ export default function CartItem({ item }: CartItemProps) {
           {item.title}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          {formatCurrency(item.price)} x {item.quantity}
+          {formatBrlCents(item.priceBrlCents)} x {item.quantity}
         </Typography>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <IconButton

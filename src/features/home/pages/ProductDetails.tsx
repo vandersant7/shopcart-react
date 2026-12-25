@@ -1,67 +1,119 @@
 import { Add, Favorite, FavoriteBorder, Remove } from "@mui/icons-material";
 import {
+  Alert,
   Box,
   Button,
   CardMedia,
-  CircularProgress,
+  Chip,
   Container,
   Grid,
   IconButton,
+  Rating,
+  Skeleton,
   TextField,
   Typography,
 } from "@mui/material";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useCart } from "../../../context/CartContext/useCart";
 import { useFavorites } from "../../../context/FavoritesContext/useFavorites";
+import { useFeedback } from "../../../context/FeedbackContext/useFeedback";
+import { formatBrlCents } from "../../../domain/money";
 import type { Product } from "../../../domain/product";
-import { formatCurrency } from "../../../utils/formatCurrency";
+import { fetchProduct } from "../../../services/fakestore";
+
+type LoadState = "loading" | "ready" | "not-found" | "error";
 
 export default function ProductDetails() {
-  const { id } = useParams<{ id: string }>();
+  const { id = "" } = useParams<{ id: string }>();
   const { addToCart } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { showFeedback } = useFeedback();
   const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [loadedKey, setLoadedKey] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
-    const fetchProduct = async (): Promise<void> => {
-      try {
-        const response = await fetch(`https://fakestoreapi.com/products/${id}`);
-        const data = (await response.json()) as Product | null;
+    const controller = new AbortController();
+    const requestKey = `${id}:${reloadCount}`;
+
+    fetchProduct(id, controller.signal)
+      .then((data) => {
         setProduct(data);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
+        setLoadedKey(requestKey);
+        setLoadState(data ? "ready" : "not-found");
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError")
+          return;
+        setLoadedKey(requestKey);
+        setLoadState("error");
+      });
 
-    void fetchProduct();
-  }, [id]);
+    return () => controller.abort();
+  }, [id, reloadCount]);
 
-  if (loading) {
+  if (loadState === "loading" || loadedKey !== `${id}:${reloadCount}`) {
     return (
-      <Box sx={{ display: "flex", justifyContent: "center", mt: 10 }}>
-        <CircularProgress />
-      </Box>
+      <Container maxWidth="lg" sx={{ py: 6 }} aria-label="Carregando produto">
+        <Grid container spacing={3}>
+          <Grid size={{ xs: 12, md: 8 }}>
+            <Skeleton variant="rounded" height={420} />
+          </Grid>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Skeleton variant="text" height={80} />
+            <Skeleton variant="text" height={60} />
+            <Skeleton variant="rounded" height={56} />
+          </Grid>
+        </Grid>
+      </Container>
     );
   }
 
-  if (!product) {
+  if (loadState === "error") {
     return (
-      <Box sx={{ display: "flex", justifyContent: "center", mt: 10 }}>
-        <Typography variant="h6">Produto não encontrado.</Typography>
-      </Box>
+      <Container maxWidth="md" sx={{ py: 8 }}>
+        <Alert
+          severity="error"
+          action={
+            <Button
+              color="inherit"
+              onClick={() => setReloadCount((count) => count + 1)}
+            >
+              Tentar novamente
+            </Button>
+          }
+        >
+          Não foi possível carregar este produto agora.
+        </Alert>
+      </Container>
+    );
+  }
+
+  if (loadState === "not-found" || !product) {
+    return (
+      <Container maxWidth="sm" sx={{ py: 8, textAlign: "center" }}>
+        <Typography variant="h5" gutterBottom>
+          Produto não encontrado
+        </Typography>
+        <Button component={Link} to="/" variant="contained">
+          Voltar ao catálogo
+        </Button>
+      </Container>
     );
   }
 
   const favorite = isFavorite(product.id);
 
   return (
-    <Container maxWidth="lg">
-      <Grid container spacing={2} sx={{ mt: 10, alignItems: "stretch" }}>
+    <Container maxWidth="lg" sx={{ pb: 6 }}>
+      <Grid
+        container
+        spacing={3}
+        sx={{ mt: { xs: 2, md: 6 }, alignItems: "stretch" }}
+      >
         <Grid
           size={{ xs: 12, md: 8 }}
           sx={{
@@ -72,10 +124,10 @@ export default function ProductDetails() {
         >
           <CardMedia
             component="img"
-            height="400"
+            height="420"
             image={product.image}
             alt={product.title}
-            sx={{ objectFit: "contain" }}
+            sx={{ objectFit: "contain", p: 2 }}
           />
         </Grid>
 
@@ -84,34 +136,37 @@ export default function ProductDetails() {
             sx={{
               display: "flex",
               flexDirection: "column",
-              justifyContent: "space-between",
+              gap: 2,
               height: "100%",
             }}
           >
-            <Typography
-              component="h1"
-              sx={{
-                mb: 2,
-                textAlign: { xs: "center", md: "left" },
-                fontSize: { xs: "1.5rem", md: "2rem" },
-                fontWeight: "bold",
-              }}
-            >
+            <Chip
+              label={product.categoryLabel}
+              sx={{ alignSelf: "flex-start" }}
+            />
+            <Typography component="h1" variant="h4" fontWeight="bold">
               {product.title}
             </Typography>
-
-            <Typography variant="h3" sx={{ mx: "auto", mb: 3 }} color="primary">
-              {formatCurrency(product.price)}
-            </Typography>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Rating value={product.rating.rate} precision={0.1} readOnly />
+              <Typography variant="body2" color="text.secondary">
+                {product.rating.rate.toFixed(1)} · {product.rating.count}{" "}
+                avaliações
+              </Typography>
+            </Box>
+            <Box>
+              <Typography variant="h3" color="primary" fontWeight="bold">
+                {formatBrlCents(product.priceBrlCents)}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Valor demonstrativo convertido de US${" "}
+                {product.priceUsd.toFixed(2)} pela cotação fixa de US$ 1 = R$
+                5,00.
+              </Typography>
+            </Box>
 
             <Box
-              sx={{
-                mx: "auto",
-                display: "flex",
-                alignItems: "center",
-                gap: 1,
-                mb: 3,
-              }}
+              sx={{ display: "flex", alignItems: "center", gap: 1, mt: "auto" }}
             >
               <IconButton
                 color="primary"
@@ -131,7 +186,7 @@ export default function ProductDetails() {
                     style: { textAlign: "center" },
                   },
                 }}
-                sx={{ width: 60 }}
+                sx={{ width: 64 }}
                 variant="outlined"
                 size="small"
               />
@@ -148,7 +203,14 @@ export default function ProductDetails() {
                   favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"
                 }
                 aria-pressed={favorite}
-                onClick={() => toggleFavorite(product)}
+                onClick={() => {
+                  toggleFavorite(product);
+                  showFeedback(
+                    favorite
+                      ? "Produto removido dos favoritos"
+                      : "Produto favoritado",
+                  );
+                }}
               >
                 {favorite ? <Favorite /> : <FavoriteBorder />}
               </IconButton>
@@ -156,10 +218,14 @@ export default function ProductDetails() {
 
             <Button
               variant="contained"
-              color="primary"
               size="large"
               fullWidth
-              onClick={() => addToCart(product, quantity)}
+              onClick={() => {
+                addToCart(product, quantity);
+                showFeedback(
+                  `${quantity} ${quantity === 1 ? "item adicionado" : "itens adicionados"} ao carrinho`,
+                );
+              }}
             >
               Adicionar ao carrinho
             </Button>
@@ -167,11 +233,11 @@ export default function ProductDetails() {
         </Grid>
       </Grid>
 
-      <Box sx={{ mt: 10, mb: 6 }}>
-        <Typography variant="h5" sx={{ mb: 1 }}>
-          Detalhes do Produto
+      <Box sx={{ mt: 6 }}>
+        <Typography variant="h5" gutterBottom>
+          Detalhes do produto
         </Typography>
-        <Typography variant="body1" color="text.secondary" fontSize="1.2rem">
+        <Typography variant="body1" color="text.secondary">
           {product.description}
         </Typography>
       </Box>

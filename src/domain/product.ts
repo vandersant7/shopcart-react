@@ -6,11 +6,13 @@ export interface ProductRating {
 export interface Product {
   id: number;
   title: string;
-  price: number;
   description: string;
   category: string;
+  categoryLabel: string;
   image: string;
-  rating?: ProductRating;
+  rating: ProductRating;
+  priceUsd: number;
+  priceBrlCents: number;
 }
 
 export interface CartItem extends Product {

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { getCartItemCount, getCartTotal } from "../../domain/cart";
+import { getCartItemCount, getCartTotalCents } from "../../domain/cart";
 import type { CartItem, Product } from "../../domain/product";
 import { CartContext } from "./useCart";
 
@@ -52,7 +52,7 @@ export function CartProvider({ children }: CartProviderProps) {
     );
   };
 
-  const getTotal = (): number => getCartTotal(cart);
+  const getTotal = (): number => getCartTotalCents(cart);
 
   return (
     <CartContext.Provider

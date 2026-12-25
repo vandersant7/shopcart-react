@@ -9,7 +9,7 @@ import {
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../../../context/CartContext/useCart";
-import { formatCurrency } from "../../../utils/formatCurrency";
+import { formatBrlCents } from "../../../domain/money";
 import CartItem from "./CartItem";
 
 interface CartDrawerProps {
@@ -70,7 +70,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
           <Box display="flex" justifyContent="space-between">
             <Typography fontWeight="bold">Total:</Typography>
             <Typography fontWeight="bold">
-              {formatCurrency(getTotal())}
+              {formatBrlCents(getTotal())}
             </Typography>
           </Box>
           <Button
