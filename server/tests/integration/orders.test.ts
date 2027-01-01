@@ -37,6 +37,13 @@ describe.skipIf(!runDbTests)("pedidos contra PostgreSQL", () => {
   });
 
   afterAll(async () => {
+    const users = await prisma?.user.findMany({
+      where: { email: { in: [emailA, emailB] } },
+      select: { id: true },
+    });
+    await prisma?.order.deleteMany({
+      where: { userId: { in: users?.map((user) => user.id) ?? [] } },
+    });
     await prisma?.user.deleteMany({
       where: { email: { in: [emailA, emailB] } },
     });
