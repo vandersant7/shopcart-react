@@ -21,40 +21,26 @@ export async function seedDatabase(
   prisma: PrismaClient,
   adminEnv: SeedAdminEnv = process.env,
 ): Promise<SeedResult> {
-  let categoriesCreated = 0;
-  const categoryBySlug = new Map<string, { id: string; name: string }>();
+  const categoriesResult = await prisma.category.createMany({
+    data: seedCategories,
+    skipDuplicates: true,
+  });
+  const categories = await prisma.category.findMany({
+    where: { slug: { in: seedCategories.map((category) => category.slug) } },
+  });
+  const categoryBySlug = new Map(
+    categories.map((category) => [category.slug, category]),
+  );
 
-  for (const category of seedCategories) {
-    const existing = await prisma.category.findUnique({
-      where: { slug: category.slug },
-    });
-    const saved = await prisma.category.upsert({
-      where: { slug: category.slug },
-      create: category,
-      update: {},
-    });
-    categoryBySlug.set(category.slug, saved);
-    if (!existing) categoriesCreated += 1;
-  }
-
-  let productsCreated = 0;
-  for (const product of seedProducts) {
-    const existing = await prisma.product.findUnique({
-      where: { slug: product.slug },
-    });
-    if (existing) continue;
-
-    const category = categoryBySlug.get(product.categorySlug);
-    if (!category) {
-      throw new Error(
-        `Categoria do seed não encontrada: ${product.categorySlug}`,
-      );
-    }
-
-    await prisma.product.upsert({
-      where: { slug: product.slug },
-      update: {},
-      create: {
+  const productsResult = await prisma.product.createMany({
+    data: seedProducts.map((product) => {
+      const category = categoryBySlug.get(product.categorySlug);
+      if (!category) {
+        throw new Error(
+          `Categoria do seed não encontrada: ${product.categorySlug}`,
+        );
+      }
+      return {
         slug: product.slug,
         name: product.name,
         description: product.description,
@@ -69,10 +55,10 @@ export async function seedDatabase(
           categoryName: category.name,
         }),
         categoryId: category.id,
-      },
-    });
-    productsCreated += 1;
-  }
+      };
+    }),
+    skipDuplicates: true,
+  });
 
   const adminName = adminEnv.ADMIN_NAME?.trim();
   const adminEmail = adminEnv.ADMIN_EMAIL?.trim().toLowerCase();
@@ -83,40 +69,29 @@ export async function seedDatabase(
       "Seed: variáveis ADMIN_NAME, ADMIN_EMAIL e ADMIN_PASSWORD não definidas; administrador não criado.",
     );
     return {
-      categoriesCreated,
-      productsCreated,
+      categoriesCreated: categoriesResult.count,
+      productsCreated: productsResult.count,
       adminCreated: false,
       adminSkipped: true,
     };
   }
 
-  const existingAdmin = await prisma.user.findUnique({
-    where: { email: adminEmail },
-  });
-  if (existingAdmin) {
-    return {
-      categoriesCreated,
-      productsCreated,
-      adminCreated: false,
-      adminSkipped: false,
-    };
-  }
-
-  await prisma.user.upsert({
-    where: { email: adminEmail },
-    update: {},
-    create: {
-      name: adminName,
-      email: adminEmail,
-      passwordHash: await hashPassword(adminPassword),
-      role: "admin",
-    },
+  const adminResult = await prisma.user.createMany({
+    data: [
+      {
+        name: adminName,
+        email: adminEmail,
+        passwordHash: await hashPassword(adminPassword),
+        role: "admin",
+      },
+    ],
+    skipDuplicates: true,
   });
 
   return {
-    categoriesCreated,
-    productsCreated,
-    adminCreated: true,
+    categoriesCreated: categoriesResult.count,
+    productsCreated: productsResult.count,
+    adminCreated: adminResult.count > 0,
     adminSkipped: false,
   };
 }
