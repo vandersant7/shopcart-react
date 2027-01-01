@@ -29,8 +29,8 @@ export function validateRegister(data: RegisterData): AuthFieldErrors {
   if (data.name.trim().length < 2) {
     errors.name = "Informe seu nome.";
   }
-  if (data.password.length < 6) {
-    errors.password = "A senha deve ter pelo menos 6 caracteres.";
+  if (data.password.length < 8) {
+    errors.password = "A senha deve ter pelo menos 8 caracteres.";
   }
   return errors;
 }

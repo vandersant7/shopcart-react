@@ -1,103 +1,114 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { normalizeEmail } from "../../domain/auth";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { SESSION_STORAGE_KEY } from "../../domain/storage";
+import { apiRequest, ApiRequestError } from "../../services/api";
 import {
   AuthContext,
+  type AuthResult,
   type AuthUser,
   type LoginCredentials,
   type RegisterData,
-  type RegisterResult,
 } from "./useAuth";
-
-interface StoredUser extends AuthUser {
-  password: string;
-}
 
 interface AuthProviderProps {
   children: ReactNode;
 }
 
-function readStoredSession(): AuthUser | null {
-  try {
-    const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    if (
-      typeof parsed === "object" &&
-      parsed !== null &&
-      "name" in parsed &&
-      "email" in parsed &&
-      typeof parsed.name === "string" &&
-      typeof parsed.email === "string"
-    ) {
-      return { name: parsed.name, email: parsed.email };
-    }
-  } catch {
-    return null;
+interface AuthResponse {
+  user: AuthUser;
+}
+
+function toAuthResult(error: unknown): AuthResult {
+  if (error instanceof ApiRequestError) {
+    return {
+      success: false,
+      message: error.message,
+      ...(error.fields ? { fields: error.fields } : {}),
+    };
   }
-  return null;
+  return {
+    success: false,
+    message: "Não foi possível concluir agora. Tente novamente.",
+  };
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [user, setUser] = useState<AuthUser | null>(readStoredSession);
-  const [users, setUsers] = useState<StoredUser[]>([]);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     try {
-      if (user) {
-        window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(user));
-      } else {
-        window.localStorage.removeItem(SESSION_STORAGE_KEY);
-      }
+      window.localStorage.removeItem(SESSION_STORAGE_KEY);
     } catch {
-      // A sessão demonstrativa continua em memória se o armazenamento estiver bloqueado.
-    }
-  }, [user]);
-
-  const login = ({ email, password }: LoginCredentials): boolean => {
-    const normalizedEmail = normalizeEmail(email);
-    const foundUser = users.find(
-      (candidate) =>
-        candidate.email === normalizedEmail && candidate.password === password,
-    );
-
-    if (!foundUser) return false;
-
-    setUser({ name: foundUser.name, email: foundUser.email });
-    return true;
-  };
-
-  const register = ({
-    name,
-    email,
-    password,
-  }: RegisterData): RegisterResult => {
-    const normalizedEmail = normalizeEmail(email);
-    const trimmedName = name.trim();
-    const userExists = users.some(
-      (candidate) => candidate.email === normalizedEmail,
-    );
-
-    if (userExists) {
-      return {
-        success: false,
-        message: "Este e-mail já foi cadastrado nesta sessão.",
-      };
+      // A sessão real vive no cookie httpOnly; o navegador pode bloquear o armazenamento.
     }
 
-    setUsers((previous) => [
-      ...previous,
-      { name: trimmedName, email: normalizedEmail, password },
-    ]);
-    setUser({ name: trimmedName, email: normalizedEmail });
-    return { success: true };
-  };
+    let cancelled = false;
+    apiRequest<AuthResponse>("/api/auth/me")
+      .then((response) => {
+        if (!cancelled) setUser(response.user);
+      })
+      .catch(() => {
+        if (!cancelled) setUser(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
-  const logout = (): void => setUser(null);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  return (
-    <AuthContext.Provider value={{ user, login, logout, register }}>
-      {children}
-    </AuthContext.Provider>
+  const login = useCallback(
+    async (credentials: LoginCredentials): Promise<AuthResult> => {
+      try {
+        const response = await apiRequest<AuthResponse>("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify(credentials),
+        });
+        setUser(response.user);
+        return { success: true };
+      } catch (error) {
+        return toAuthResult(error);
+      }
+    },
+    [],
   );
+
+  const register = useCallback(
+    async (data: RegisterData): Promise<AuthResult> => {
+      try {
+        const response = await apiRequest<AuthResponse>("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify(data),
+        });
+        setUser(response.user);
+        return { success: true };
+      } catch (error) {
+        return toAuthResult(error);
+      }
+    },
+    [],
+  );
+
+  const logout = useCallback(async (): Promise<void> => {
+    try {
+      await apiRequest<void>("/api/auth/logout", { method: "POST" });
+    } finally {
+      setUser(null);
+    }
+  }, []);
+
+  const value = useMemo(
+    () => ({ user, loading, login, logout, register }),
+    [user, loading, login, logout, register],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

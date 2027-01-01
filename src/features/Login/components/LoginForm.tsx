@@ -24,6 +24,7 @@ export default function LoginForm() {
   });
   const [errors, setErrors] = useState<AuthFieldErrors>({});
   const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
     const { name, value } = event.target;
@@ -32,18 +33,22 @@ export default function LoginForm() {
     setFormError("");
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>,
+  ): Promise<void> => {
     event.preventDefault();
     const nextErrors = validateLogin(form);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    if (login(form)) {
+    setSubmitting(true);
+    const result = await login(form);
+    setSubmitting(false);
+    if (result.success) {
       navigate(from, { replace: true });
     } else {
-      setFormError(
-        "Não encontramos esta conta nesta sessão. Cadastre-se para continuar a demonstração.",
-      );
+      if (result.fields) setErrors(result.fields);
+      setFormError(result.message);
     }
   };
 
@@ -57,10 +62,6 @@ export default function LoginForm() {
       gap={2}
       padding={2}
     >
-      <Alert severity="info">
-        Acesso demonstrativo, sem backend nesta fase. A senha não é salva no
-        navegador.
-      </Alert>
       {formError && <Alert severity="error">{formError}</Alert>}
       <Input
         label="E-mail"
@@ -82,7 +83,9 @@ export default function LoginForm() {
         error={Boolean(errors.password)}
         helperText={errors.password}
       />
-      <PrimaryButton type="submit">Entrar</PrimaryButton>
+      <PrimaryButton type="submit" disabled={submitting}>
+        {submitting ? "Entrando..." : "Entrar"}
+      </PrimaryButton>
       <Typography variant="body2" textAlign="center">
         Não tem conta?{" "}
         <Link to="/register" state={{ from }}>

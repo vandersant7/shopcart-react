@@ -67,7 +67,11 @@ export default function Header() {
                 >
                   <Typography fontSize=".75rem">Olá, {user.name}</Typography>
                 </Box>
-                <Button color="inherit" size="small" onClick={logout}>
+                <Button
+                  color="inherit"
+                  size="small"
+                  onClick={() => void logout()}
+                >
                   Sair
                 </Button>
               </Box>

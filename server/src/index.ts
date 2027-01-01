@@ -6,6 +6,7 @@ const env = loadEnv();
 const prisma = createPrismaClient(env.DATABASE_URL);
 const app = createApp({
   env,
+  prisma,
   checkDatabase: () => checkDatabase(prisma),
 });
 

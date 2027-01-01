@@ -4,10 +4,13 @@ import express, { type Express } from "express";
 import helmet from "helmet";
 import type { Env } from "./env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errors.js";
+import type { PrismaClient } from "./generated/prisma/client.js";
+import { createAuthRouter } from "./routes/auth.js";
 import { createHealthRouter } from "./routes/health.js";
 
 export interface AppDependencies {
   env: Env;
+  prisma: PrismaClient;
   checkDatabase: () => Promise<void>;
 }
 
@@ -26,6 +29,7 @@ export function createApp(deps: AppDependencies): Express {
   app.use(cookieParser());
 
   app.use("/api", createHealthRouter({ checkDatabase: deps.checkDatabase }));
+  app.use("/api", createAuthRouter({ env: deps.env, prisma: deps.prisma }));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

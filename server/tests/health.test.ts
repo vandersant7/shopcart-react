@@ -14,7 +14,11 @@ const env: Env = {
 
 describe("GET /api/health", () => {
   it("responde ok quando o banco responde", async () => {
-    const app = createApp({ env, checkDatabase: async () => undefined });
+    const app = createApp({
+      env,
+      prisma: {} as never,
+      checkDatabase: async () => undefined,
+    });
     const response = await request(app).get("/api/health");
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: "ok", database: "ok" });
@@ -23,6 +27,7 @@ describe("GET /api/health", () => {
   it("responde 503 no formato de erro quando o banco falha", async () => {
     const app = createApp({
       env,
+      prisma: {} as never,
       checkDatabase: async () => {
         throw new Error("connection refused");
       },
@@ -34,7 +39,11 @@ describe("GET /api/health", () => {
   });
 
   it("responde 404 padronizado para rota inexistente", async () => {
-    const app = createApp({ env, checkDatabase: async () => undefined });
+    const app = createApp({
+      env,
+      prisma: {} as never,
+      checkDatabase: async () => undefined,
+    });
     const response = await request(app).get("/api/nao-existe");
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe("not_found");
