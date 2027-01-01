@@ -28,13 +28,13 @@ export async function seedDatabase(
     const existing = await prisma.category.findUnique({
       where: { slug: category.slug },
     });
-    if (existing) {
-      categoryBySlug.set(category.slug, existing);
-      continue;
-    }
-    const created = await prisma.category.create({ data: category });
-    categoryBySlug.set(category.slug, created);
-    categoriesCreated += 1;
+    const saved = await prisma.category.upsert({
+      where: { slug: category.slug },
+      create: category,
+      update: {},
+    });
+    categoryBySlug.set(category.slug, saved);
+    if (!existing) categoriesCreated += 1;
   }
 
   let productsCreated = 0;
@@ -51,8 +51,10 @@ export async function seedDatabase(
       );
     }
 
-    await prisma.product.create({
-      data: {
+    await prisma.product.upsert({
+      where: { slug: product.slug },
+      update: {},
+      create: {
         slug: product.slug,
         name: product.name,
         description: product.description,
@@ -100,8 +102,10 @@ export async function seedDatabase(
     };
   }
 
-  await prisma.user.create({
-    data: {
+  await prisma.user.upsert({
+    where: { email: adminEmail },
+    update: {},
+    create: {
       name: adminName,
       email: adminEmail,
       passwordHash: await hashPassword(adminPassword),
