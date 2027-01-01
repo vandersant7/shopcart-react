@@ -70,6 +70,15 @@ export default function Header() {
                 <Button
                   color="inherit"
                   size="small"
+                  component={Link}
+                  to="/meus-pedidos"
+                  sx={{ display: { xs: "none", sm: "inline-flex" } }}
+                >
+                  Meus pedidos
+                </Button>
+                <Button
+                  color="inherit"
+                  size="small"
                   onClick={() => void logout()}
                 >
                   Sair

@@ -23,31 +23,23 @@ import {
   type CheckoutFormData,
   type PaymentMethod,
 } from "../../../domain/checkout";
-import type { CartItem } from "../../../domain/product";
+import { paymentMethodLabels, type Order } from "../../../domain/order";
+import { ApiRequestError } from "../../../services/api";
+import { createOrder } from "../../../services/orders";
 import CheckoutForm from "../components/CheckoutForm";
 import OrderSummary from "../components/OrderSummary";
 
-interface ConfirmedOrder {
-  items: CartItem[];
-  totalCents: number;
-  paymentMethod: PaymentMethod;
-}
-
-const paymentLabels: Record<PaymentMethod, string> = {
-  pix: "Pix (demonstração)",
-  "cartao-entrega": "Cartão na entrega (demonstração)",
-  boleto: "Boleto (demonstração)",
-};
+const paymentLabels = paymentMethodLabels;
 
 export default function Checkout() {
   const { user } = useAuth();
-  const { cart, getTotal, clearCart } = useCart();
+  const { cart, clearCart } = useCart();
   const [form, setForm] = useState<CheckoutFormData>(emptyCheckoutForm);
   const [errors, setErrors] = useState<CheckoutFieldErrors>({});
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("pix");
-  const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrder | null>(
-    null,
-  );
+  const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   if (!user) {
     return <Navigate to="/login" state={{ from: "/checkout" }} replace />;
@@ -57,29 +49,45 @@ export default function Checkout() {
     return (
       <Container maxWidth="md" sx={{ py: { xs: 4, md: 8 } }}>
         <Alert severity="success" sx={{ mb: 3 }}>
-          Pedido demonstrativo concluído. Nenhum pagamento foi realizado e
-          nenhum pedido real foi enviado.
+          Pedido demonstrativo #{confirmedOrder.number} registrado na sua conta.
+          Nenhum pagamento foi realizado.
         </Alert>
         <Typography variant="h4" component="h1" fontWeight="bold" gutterBottom>
-          Obrigado, {form.nome.split(" ")[0]}!
+          Obrigado, {confirmedOrder.recipientName.split(" ")[0]}!
         </Typography>
         <Typography sx={{ mb: 3 }}>
           Forma de pagamento escolhida:{" "}
-          {paymentLabels[confirmedOrder.paymentMethod]}.
+          {paymentLabels[confirmedOrder.paymentMethod]}. Você pode acompanhar em
+          Meus pedidos.
         </Typography>
         <OrderSummary
-          items={confirmedOrder.items}
+          items={confirmedOrder.items.map((item) => ({
+            id: item.productId,
+            slug: "",
+            name: item.productName,
+            description: "",
+            priceCents: item.unitPriceCents,
+            stock: 0,
+            imagePath: "",
+            rating: { rate: 0, count: 0 },
+            category: { id: "", name: "", slug: "" },
+            quantity: item.quantity,
+          }))}
           totalCents={confirmedOrder.totalCents}
         />
-        <Button
-          component={Link}
-          to="/"
-          variant="contained"
-          size="large"
-          sx={{ mt: 3 }}
-        >
-          Continuar comprando
-        </Button>
+        <Box sx={{ display: "flex", gap: 2, mt: 3, flexWrap: "wrap" }}>
+          <Button
+            component={Link}
+            to="/meus-pedidos"
+            variant="contained"
+            size="large"
+          >
+            Ver meus pedidos
+          </Button>
+          <Button component={Link} to="/" variant="outlined" size="large">
+            Continuar comprando
+          </Button>
+        </Box>
       </Container>
     );
   }
@@ -105,18 +113,29 @@ export default function Checkout() {
     setErrors((previous) => ({ ...previous, [field]: undefined }));
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>,
+  ): Promise<void> => {
     event.preventDefault();
     const nextErrors = validateCheckout(form);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    setConfirmedOrder({
-      items: cart.map((item) => ({ ...item })),
-      totalCents: getTotal(),
-      paymentMethod,
-    });
-    clearCart();
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const order = await createOrder(cart, form, paymentMethod);
+      setConfirmedOrder(order);
+      clearCart();
+    } catch (error) {
+      setSubmitError(
+        error instanceof ApiRequestError
+          ? error.message
+          : "Não foi possível registrar o pedido agora. Tente novamente.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -125,8 +144,8 @@ export default function Checkout() {
         Checkout
       </Typography>
       <Alert severity="info" sx={{ mb: 3 }}>
-        Finalização demonstrativa: não coletamos dados de cartão e nenhum
-        pagamento é processado nesta fase.
+        O pedido é registrado na sua conta com pagamento demonstrativo: não
+        coletamos dados de cartão e nenhum pagamento é processado.
       </Alert>
       <Box component="form" onSubmit={handleSubmit} noValidate>
         <Grid container spacing={3}>
@@ -169,14 +188,22 @@ export default function Checkout() {
           </Grid>
           <Grid size={{ xs: 12, md: 4 }}>
             <OrderSummary />
+            {submitError && (
+              <Alert severity="error" sx={{ mt: 2 }}>
+                {submitError}
+              </Alert>
+            )}
             <Button
               type="submit"
               variant="contained"
               size="large"
               fullWidth
+              disabled={submitting}
               sx={{ mt: 2 }}
             >
-              Confirmar pedido demonstrativo
+              {submitting
+                ? "Registrando pedido..."
+                : "Confirmar pedido demonstrativo"}
             </Button>
           </Grid>
         </Grid>

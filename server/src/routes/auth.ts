@@ -1,9 +1,10 @@
 import { Router, type Request, type Response } from "express";
 import { rateLimit } from "express-rate-limit";
 import type { Env } from "../env.js";
-import type { PrismaClient, Role } from "../generated/prisma/client.js";
+import type { PrismaClient } from "../generated/prisma/client.js";
 import { ApiError } from "../middleware/errors.js";
 import { requireClientHeader } from "../middleware/requireClientHeader.js";
+import { currentUser, toPublicUser } from "../services/currentUser.js";
 import { hashPassword, verifyPassword } from "../services/passwordHasher.js";
 import {
   generateSessionToken,
@@ -22,22 +23,6 @@ const DUMMY_PASSWORD_HASH =
 export interface AuthDependencies {
   env: Env;
   prisma: PrismaClient;
-}
-
-interface PublicUser {
-  id: string;
-  name: string;
-  email: string;
-  role: Role;
-}
-
-function toPublicUser(user: PublicUser): PublicUser {
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-  };
 }
 
 function sessionCookieOptions(env: Env) {
@@ -76,27 +61,6 @@ async function startSession(
     },
   });
   res.cookie(SESSION_COOKIE_NAME, token, sessionCookieOptions(deps.env));
-}
-
-async function currentUser(
-  deps: AuthDependencies,
-  req: Request,
-): Promise<PublicUser | null> {
-  const token = req.cookies?.[SESSION_COOKIE_NAME] as string | undefined;
-  if (!token) return null;
-
-  const session = await deps.prisma.session.findUnique({
-    where: { tokenHash: hashSessionToken(token) },
-    include: { user: true },
-  });
-  if (!session) return null;
-
-  if (session.expiresAt.getTime() <= Date.now()) {
-    await deps.prisma.session.delete({ where: { id: session.id } });
-    return null;
-  }
-
-  return toPublicUser(session.user);
 }
 
 function isUniqueConstraintError(error: unknown): boolean {
@@ -156,7 +120,7 @@ export function createAuthRouter(deps: AuthDependencies): Router {
           );
         }
 
-        let user: PublicUser;
+        let user;
         try {
           user = await deps.prisma.user.create({
             data: {
@@ -246,7 +210,7 @@ export function createAuthRouter(deps: AuthDependencies): Router {
 
   router.get("/auth/me", async (req, res, next) => {
     try {
-      const user = await currentUser(deps, req);
+      const user = await currentUser(deps.prisma, req);
       if (!user) {
         throw new ApiError(401, "unauthenticated", "Sessão não encontrada.");
       }
