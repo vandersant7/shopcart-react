@@ -18,16 +18,11 @@ import {
   Typography,
   type SelectChangeEvent,
 } from "@mui/material";
-import { useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import {
-  filterProducts,
-  getCategoryLabel,
-  isCatalogSort,
-  type CatalogSort,
-} from "../../../domain/catalog";
-import type { Product } from "../../../domain/product";
-import { fetchProducts } from "../../../services/fakestore";
+import { isCatalogSort, type CatalogSort } from "../../../domain/catalog";
+import type { Product, ProductCategory } from "../../../domain/product";
+import { fetchCategories, fetchProducts } from "../../../services/catalog";
 import Hero from "../components/Hero";
 import ProductList from "../components/ProductList";
 
@@ -36,6 +31,7 @@ type LoadState = "loading" | "ready" | "error";
 export default function Home() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<ProductCategory[]>([]);
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [reloadCount, setReloadCount] = useState(0);
 
@@ -46,30 +42,31 @@ export default function Home() {
 
   useEffect(() => {
     const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      setLoadState((previous) => (previous === "ready" ? previous : "loading"));
+      Promise.all([
+        fetchProducts({ query, category, sort }, controller.signal),
+        fetchCategories(controller.signal),
+      ])
+        .then(([productData, categoryData]) => {
+          setProducts(productData);
+          setCategories(categoryData);
+          setLoadState("ready");
+        })
+        .catch((error: unknown) => {
+          if (error instanceof DOMException && error.name === "AbortError")
+            return;
+          setLoadState("error");
+        });
+    }, 250);
 
-    fetchProducts(controller.signal)
-      .then((data) => {
-        setProducts(data);
-        setLoadState("ready");
-      })
-      .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError")
-          return;
-        setLoadState("error");
-      });
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, category, sort, reloadCount]);
 
-    return () => controller.abort();
-  }, [reloadCount]);
-
-  const categories = useMemo(
-    () => [...new Set(products.map((product) => product.category))],
-    [products],
-  );
-
-  const filteredProducts = useMemo(
-    () => filterProducts(products, { query, category, sort }),
-    [products, query, category, sort],
-  );
+  const filteredProducts = products;
 
   const updateParams = (changes: Record<string, string>): void => {
     const next = new URLSearchParams(searchParams);
@@ -159,18 +156,18 @@ export default function Home() {
             />
             {categories.map((item) => (
               <Chip
-                key={item}
-                label={getCategoryLabel(item)}
-                color={category === item ? "primary" : "default"}
-                variant={category === item ? "filled" : "outlined"}
-                onClick={() => updateParams({ categoria: item })}
+                key={item.id}
+                label={item.name}
+                color={category === item.slug ? "primary" : "default"}
+                variant={category === item.slug ? "filled" : "outlined"}
+                onClick={() => updateParams({ categoria: item.slug })}
               />
             ))}
           </Stack>
 
           <Typography variant="body2" color="text.secondary">
-            Preços demonstrativos convertidos dos valores em dólar da FakeStore
-            API pela cotação fixa de US$ 1 = R$ 5,00, sem valor comercial.
+            Catálogo demonstrativo servido pela API própria da ShopCart, com
+            preços em reais e sem valor comercial.
           </Typography>
         </Stack>
 

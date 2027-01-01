@@ -17,34 +17,34 @@ export default function CartItem({ item }: CartItemProps) {
     <Box sx={{ display: "flex", gap: 2, mb: 2, alignItems: "center" }}>
       <CardMedia
         component="img"
-        image={item.image}
-        alt={item.title}
+        image={item.imagePath}
+        alt={item.name}
         sx={{ width: 60, height: 60, objectFit: "contain" }}
       />
       <Box sx={{ flex: 1 }}>
-        <Typography variant="body2" noWrap title={item.title}>
-          {item.title}
+        <Typography variant="body2" noWrap title={item.name}>
+          {item.name}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          {formatBrlCents(item.priceBrlCents)} x {item.quantity}
+          {formatBrlCents(item.priceCents)} x {item.quantity}
         </Typography>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <IconButton
-            aria-label={`Diminuir quantidade de ${item.title}`}
+            aria-label={`Diminuir quantidade de ${item.name}`}
             onClick={() => decrementItem(item.id)}
           >
             <RemoveIcon />
           </IconButton>
           <Typography>{item.quantity}</Typography>
           <IconButton
-            aria-label={`Aumentar quantidade de ${item.title}`}
+            aria-label={`Aumentar quantidade de ${item.name}`}
             onClick={() => incrementItem(item.id)}
           >
             <AddIcon />
           </IconButton>
           <IconButton
             color="error"
-            aria-label={`Remover ${item.title} do carrinho`}
+            aria-label={`Remover ${item.name} do carrinho`}
             onClick={() => removeFromCart(item.id)}
           >
             <DeleteIcon />

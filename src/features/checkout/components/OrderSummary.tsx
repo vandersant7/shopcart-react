@@ -29,10 +29,10 @@ export default function OrderSummary({ items, totalCents }: OrderSummaryProps) {
           }}
         >
           <Typography>
-            {item.title} x{item.quantity}
+            {item.name} x{item.quantity}
           </Typography>
           <Typography>
-            {formatBrlCents(item.priceBrlCents * item.quantity)}
+            {formatBrlCents(item.priceCents * item.quantity)}
           </Typography>
         </Box>
       ))}
@@ -44,7 +44,7 @@ export default function OrderSummary({ items, totalCents }: OrderSummaryProps) {
         </Typography>
       </Box>
       <Typography variant="caption" color="text.secondary">
-        Valores demonstrativos convertidos pela cotação fixa de US$ 1 = R$ 5,00.
+        Produtos e avaliações do catálogo são demonstrativos.
       </Typography>
     </Box>
   );

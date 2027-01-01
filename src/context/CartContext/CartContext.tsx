@@ -40,11 +40,11 @@ export function CartProvider({ children }: CartProviderProps) {
     });
   };
 
-  const removeFromCart = (productId: number): void => {
+  const removeFromCart = (productId: string): void => {
     setCart((previous) => previous.filter((item) => item.id !== productId));
   };
 
-  const incrementItem = (productId: number): void => {
+  const incrementItem = (productId: string): void => {
     setCart((previous) =>
       previous.map((item) =>
         item.id === productId ? { ...item, quantity: item.quantity + 1 } : item,
@@ -52,7 +52,7 @@ export function CartProvider({ children }: CartProviderProps) {
     );
   };
 
-  const decrementItem = (productId: number): void => {
+  const decrementItem = (productId: string): void => {
     setCart((previous) =>
       previous
         .map((item) =>

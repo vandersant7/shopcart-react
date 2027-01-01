@@ -4,9 +4,9 @@ import type { CartItem, Product } from "../../domain/product";
 export interface CartContextValue {
   cart: CartItem[];
   addToCart: (product: Product, quantity?: number) => void;
-  removeFromCart: (productId: number) => void;
-  incrementItem: (productId: number) => void;
-  decrementItem: (productId: number) => void;
+  removeFromCart: (productId: string) => void;
+  incrementItem: (productId: string) => void;
+  decrementItem: (productId: string) => void;
   getTotal: () => number;
   clearCart: () => void;
   itemCount: number;
