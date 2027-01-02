@@ -68,6 +68,7 @@ export default function Checkout() {
             description: "",
             priceCents: item.unitPriceCents,
             stock: 0,
+            active: true,
             imagePath: "",
             rating: { rate: 0, count: 0 },
             category: { id: "", name: "", slug: "" },

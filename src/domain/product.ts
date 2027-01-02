@@ -16,6 +16,7 @@ export interface Product {
   description: string;
   priceCents: number;
   stock: number;
+  active: boolean;
   imagePath: string;
   rating: ProductRating;
   category: ProductCategory;

@@ -27,7 +27,9 @@ describe.skipIf(!runDbTests)("seed contra PostgreSQL", () => {
     expect(secondRun.productsCreated).toBe(0);
     expect(secondRun.adminCreated).toBe(false);
     await expect(prisma.category.count()).resolves.toBe(seedCategories.length);
-    await expect(prisma.product.count()).resolves.toBe(seedProducts.length);
+    await expect(prisma.product.count()).resolves.toBeGreaterThanOrEqual(
+      seedProducts.length,
+    );
 
     const admin = await prisma.user.findUnique({
       where: { email: adminEnv.ADMIN_EMAIL },

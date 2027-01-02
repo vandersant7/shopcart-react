@@ -5,6 +5,7 @@ import helmet from "helmet";
 import type { Env } from "./env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errors.js";
 import type { PrismaClient } from "./generated/prisma/client.js";
+import { createAdminRouter } from "./routes/admin.js";
 import { createAuthRouter } from "./routes/auth.js";
 import { createCatalogRouter } from "./routes/catalog.js";
 import { createOrdersRouter } from "./routes/orders.js";
@@ -34,6 +35,7 @@ export function createApp(deps: AppDependencies): Express {
   app.use("/api", createAuthRouter({ env: deps.env, prisma: deps.prisma }));
   app.use("/api", createCatalogRouter(deps.prisma));
   app.use("/api", createOrdersRouter(deps.prisma));
+  app.use("/api", createAdminRouter(deps.prisma));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

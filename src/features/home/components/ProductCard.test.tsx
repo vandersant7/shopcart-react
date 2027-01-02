@@ -15,6 +15,7 @@ const product: Product = {
   description: "Descrição",
   priceCents: 27990,
   stock: 20,
+  active: true,
   imagePath: "/products/mochila-urbana-trilha.webp",
   rating: { rate: 4.7, count: 204 },
   category: { id: "cat-1", name: "Esporte e lazer", slug: "esporte-e-lazer" },

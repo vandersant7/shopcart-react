@@ -67,6 +67,17 @@ export default function Header() {
                 >
                   <Typography fontSize=".75rem">Olá, {user.name}</Typography>
                 </Box>
+                {user.role === "admin" && (
+                  <Button
+                    color="inherit"
+                    size="small"
+                    component={Link}
+                    to="/admin"
+                    sx={{ display: { xs: "none", sm: "inline-flex" } }}
+                  >
+                    Admin
+                  </Button>
+                )}
                 <Button
                   color="inherit"
                   size="small"

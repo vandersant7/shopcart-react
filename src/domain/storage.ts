@@ -40,6 +40,7 @@ export function isProduct(value: unknown): value is Product {
     typeof value.priceCents === "number" &&
     Number.isInteger(value.priceCents) &&
     typeof value.stock === "number" &&
+    typeof value.active === "boolean" &&
     typeof value.imagePath === "string" &&
     typeof value.rating.rate === "number" &&
     typeof value.rating.count === "number" &&

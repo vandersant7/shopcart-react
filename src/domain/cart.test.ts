@@ -11,6 +11,7 @@ const item: CartItem = {
     description: "Descrição",
     priceCents: 5495,
     stock: 10,
+    active: true,
     imagePath: "/products/produto.webp",
     rating: { rate: 5, count: 1 },
     category: { id: "cat-1", name: "Eletrônicos", slug: "eletronicos" },

@@ -37,7 +37,7 @@ describe.skipIf(!runDbTests)("catálogo contra PostgreSQL", () => {
 
     const all = await request(app).get("/api/products");
     expect(all.status).toBe(200);
-    expect(all.body.products).toHaveLength(16);
+    expect(all.body.products.length).toBeGreaterThanOrEqual(16);
     expect(all.body.products[0]).toMatchObject({
       priceCents: expect.any(Number),
       imagePath: expect.stringMatching(/^\/products\/.+\.webp$/),

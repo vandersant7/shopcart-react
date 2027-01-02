@@ -22,11 +22,12 @@ interface ProductRecord {
   stock: number;
   imagePath: string;
   ratingRate: number;
+  active: boolean;
   ratingCount: number;
   category: { id: string; name: string; slug: string };
 }
 
-function toPublicProduct(product: ProductRecord) {
+export function toPublicProduct(product: ProductRecord) {
   return {
     id: product.id,
     slug: product.slug,
@@ -34,6 +35,7 @@ function toPublicProduct(product: ProductRecord) {
     description: product.description,
     priceCents: product.priceCents,
     stock: product.stock,
+    active: product.active,
     imagePath: product.imagePath,
     rating: { rate: product.ratingRate, count: product.ratingCount },
     category: product.category,
