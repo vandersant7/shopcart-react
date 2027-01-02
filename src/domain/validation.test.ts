@@ -12,7 +12,7 @@ describe("validações", () => {
       validateRegister({
         name: "Evandro",
         email: "evandro@teste.com",
-        password: "123456",
+        password: "12345678",
       }),
     ).toEqual({});
   });

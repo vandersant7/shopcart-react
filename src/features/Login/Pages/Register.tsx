@@ -23,6 +23,7 @@ export default function Register() {
   });
   const [errors, setErrors] = useState<AuthFieldErrors>({});
   const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
     const { name, value } = event.target;
@@ -31,16 +32,21 @@ export default function Register() {
     setFormError("");
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>,
+  ): Promise<void> => {
     event.preventDefault();
     const nextErrors = validateRegister(form);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    const result = register(form);
+    setSubmitting(true);
+    const result = await register(form);
+    setSubmitting(false);
     if (result.success) {
       navigate(from, { replace: true });
     } else {
+      if (result.fields) setErrors(result.fields);
       setFormError(result.message);
     }
   };
@@ -73,10 +79,6 @@ export default function Register() {
         <Typography variant="h5" component="h1" textAlign="center">
           Criar conta
         </Typography>
-        <Alert severity="info">
-          Cadastro demonstrativo, sem backend nesta fase. Guardamos no navegador
-          apenas seu nome e e-mail para manter a sessão; a senha não é salva.
-        </Alert>
         {formError && <Alert severity="error">{formError}</Alert>}
         <TextField
           label="Nome"
@@ -107,11 +109,16 @@ export default function Register() {
           autoComplete="new-password"
           onChange={handleChange}
           error={Boolean(errors.password)}
-          helperText={errors.password ?? "Mínimo de 6 caracteres."}
+          helperText={errors.password ?? "Mínimo de 8 caracteres."}
           fullWidth
         />
-        <Button type="submit" variant="contained" size="large">
-          Cadastrar
+        <Button
+          type="submit"
+          variant="contained"
+          size="large"
+          disabled={submitting}
+        >
+          {submitting ? "Cadastrando..." : "Cadastrar"}
         </Button>
         <Typography variant="body2" textAlign="center">
           Já tem conta?{" "}

@@ -13,6 +13,8 @@ const Favorites = lazy(() => import("../features/favorites/pages/Favorites"));
 const InfoPage = lazy(() => import("../features/info/pages/InfoPage"));
 const NotFound = lazy(() => import("../features/info/pages/NotFound"));
 const Checkout = lazy(() => import("../features/checkout/Pages/Checkout"));
+const MyOrders = lazy(() => import("../features/orders/pages/MyOrders"));
+const Admin = lazy(() => import("../features/admin/pages/Admin"));
 
 function RouteFallback() {
   return (
@@ -42,6 +44,22 @@ export default function AppRoutes() {
           element={
             <PrivateRoute>
               <Checkout />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/meus-pedidos"
+          element={
+            <PrivateRoute>
+              <MyOrders />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <PrivateRoute>
+              <Admin />
             </PrivateRoute>
           }
         />

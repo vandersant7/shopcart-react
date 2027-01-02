@@ -1,8 +1,10 @@
 import { createContext, useContext } from "react";
 
 export interface AuthUser {
+  id: string;
   name: string;
   email: string;
+  role: "customer" | "admin";
 }
 
 export interface LoginCredentials {
@@ -14,15 +16,20 @@ export interface RegisterData extends LoginCredentials {
   name: string;
 }
 
-export type RegisterResult =
+export type AuthResult =
   | { success: true }
-  | { success: false; message: string };
+  | {
+      success: false;
+      message: string;
+      fields?: Record<string, string>;
+    };
 
 export interface AuthContextValue {
   user: AuthUser | null;
-  login: (credentials: LoginCredentials) => boolean;
-  logout: () => void;
-  register: (data: RegisterData) => RegisterResult;
+  loading: boolean;
+  login: (credentials: LoginCredentials) => Promise<AuthResult>;
+  logout: () => Promise<void>;
+  register: (data: RegisterData) => Promise<AuthResult>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

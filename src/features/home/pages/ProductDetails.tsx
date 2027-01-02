@@ -20,7 +20,7 @@ import { useFavorites } from "../../../context/FavoritesContext/useFavorites";
 import { useFeedback } from "../../../context/FeedbackContext/useFeedback";
 import { formatBrlCents } from "../../../domain/money";
 import type { Product } from "../../../domain/product";
-import { fetchProduct } from "../../../services/fakestore";
+import { fetchProduct } from "../../../services/catalog";
 
 type LoadState = "loading" | "ready" | "not-found" | "error";
 
@@ -125,8 +125,8 @@ export default function ProductDetails() {
           <CardMedia
             component="img"
             height="420"
-            image={product.image}
-            alt={product.title}
+            image={product.imagePath}
+            alt={product.name}
             sx={{ objectFit: "contain", p: 2 }}
           />
         </Grid>
@@ -141,11 +141,11 @@ export default function ProductDetails() {
             }}
           >
             <Chip
-              label={product.categoryLabel}
+              label={product.category.name}
               sx={{ alignSelf: "flex-start" }}
             />
             <Typography component="h1" variant="h4" fontWeight="bold">
-              {product.title}
+              {product.name}
             </Typography>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
               <Rating value={product.rating.rate} precision={0.1} readOnly />
@@ -156,12 +156,13 @@ export default function ProductDetails() {
             </Box>
             <Box>
               <Typography variant="h3" color="primary" fontWeight="bold">
-                {formatBrlCents(product.priceBrlCents)}
+                {formatBrlCents(product.priceCents)}
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Valor demonstrativo convertido de US${" "}
-                {product.priceUsd.toFixed(2)} pela cotação fixa de US$ 1 = R$
-                5,00.
+                Produto e avaliação demonstrativos do catálogo da ShopCart.
+                {product.stock > 0
+                  ? ` Estoque demonstrativo: ${product.stock} unidades.`
+                  : " Sem estoque no momento."}
               </Typography>
             </Box>
 

@@ -10,8 +10,8 @@ const contentByPath: Record<string, InfoContent> = {
   "/sobre": {
     title: "Sobre a ShopCart",
     paragraphs: [
-      "A ShopCart é uma loja demonstrativa desenvolvida para estudo de React, TypeScript e experiência de compra.",
-      "Os produtos exibidos nesta fase vêm de uma API pública de demonstração e nenhum pedido ou pagamento real é realizado.",
+      "A ShopCart é uma loja demonstrativa desenvolvida para estudo de React, TypeScript, Node.js e experiência de compra.",
+      "Os produtos e avaliações do catálogo são demonstrativos, servidos pela API própria da loja, e nenhum pagamento real é realizado.",
     ],
   },
   "/ajuda": {
@@ -24,8 +24,8 @@ const contentByPath: Record<string, InfoContent> = {
   "/privacidade": {
     title: "Privacidade",
     paragraphs: [
-      "Nesta fase, carrinho, favoritos e dados básicos da sessão demonstrativa podem ficar salvos somente no seu navegador.",
-      "Senhas não são salvas no navegador e nenhum dado de pagamento é coletado.",
+      "Carrinho e favoritos ficam salvos somente no seu navegador; a sessão da conta usa um cookie seguro que o JavaScript não lê.",
+      "Senhas ficam guardadas no servidor somente como hash forte e nenhum dado de pagamento é coletado.",
     ],
   },
 };

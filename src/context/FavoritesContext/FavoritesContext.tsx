@@ -21,7 +21,7 @@ export function FavoritesProvider({ children }: FavoritesProviderProps) {
     writeStoredValue(FAVORITES_STORAGE_KEY, favorites);
   }, [favorites]);
 
-  const isFavorite = (productId: number): boolean =>
+  const isFavorite = (productId: string): boolean =>
     favorites.some((product) => product.id === productId);
 
   const toggleFavorite = (product: Product): void => {

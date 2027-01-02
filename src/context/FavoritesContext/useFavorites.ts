@@ -3,7 +3,7 @@ import type { Product } from "../../domain/product";
 
 export interface FavoritesContextValue {
   favorites: Product[];
-  isFavorite: (productId: number) => boolean;
+  isFavorite: (productId: string) => boolean;
   toggleFavorite: (product: Product) => void;
 }
 

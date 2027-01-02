@@ -67,7 +67,31 @@ export default function Header() {
                 >
                   <Typography fontSize=".75rem">Olá, {user.name}</Typography>
                 </Box>
-                <Button color="inherit" size="small" onClick={logout}>
+                {user.role === "admin" && (
+                  <Button
+                    color="inherit"
+                    size="small"
+                    component={Link}
+                    to="/admin"
+                    sx={{ display: { xs: "none", sm: "inline-flex" } }}
+                  >
+                    Admin
+                  </Button>
+                )}
+                <Button
+                  color="inherit"
+                  size="small"
+                  component={Link}
+                  to="/meus-pedidos"
+                  sx={{ display: { xs: "none", sm: "inline-flex" } }}
+                >
+                  Meus pedidos
+                </Button>
+                <Button
+                  color="inherit"
+                  size="small"
+                  onClick={() => void logout()}
+                >
                   Sair
                 </Button>
               </Box>

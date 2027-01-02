@@ -9,15 +9,16 @@ import type { Product } from "../../../domain/product";
 import ProductCard from "./ProductCard";
 
 const product: Product = {
-  id: 1,
-  title: "Mochila",
+  id: "produto-1",
+  slug: "mochila",
+  name: "Mochila",
   description: "Descrição",
-  category: "men's clothing",
-  categoryLabel: "Roupas masculinas",
-  image: "mochila.png",
-  rating: { rate: 4.5, count: 10 },
-  priceUsd: 100,
-  priceBrlCents: 50000,
+  priceCents: 27990,
+  stock: 20,
+  active: true,
+  imagePath: "/products/mochila-urbana-trilha.webp",
+  rating: { rate: 4.7, count: 204 },
+  category: { id: "cat-1", name: "Esporte e lazer", slug: "esporte-e-lazer" },
 };
 
 describe("ProductCard", () => {
@@ -43,7 +44,7 @@ describe("ProductCard", () => {
     expect(
       await screen.findByText("Produto adicionado ao carrinho"),
     ).toBeInTheDocument();
-    expect(window.localStorage.getItem("shopcart:v1:cart")).toContain(
+    expect(window.localStorage.getItem("shopcart:v2:cart")).toContain(
       '"quantity":1',
     );
 
@@ -53,7 +54,7 @@ describe("ProductCard", () => {
     expect(
       await screen.findByText("Produto favoritado", {}, { timeout: 3000 }),
     ).toBeInTheDocument();
-    expect(window.localStorage.getItem("shopcart:v1:favorites")).toContain(
+    expect(window.localStorage.getItem("shopcart:v2:favorites")).toContain(
       "Mochila",
     );
   });

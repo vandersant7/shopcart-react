@@ -1,27 +1,52 @@
 import type { CartItem, Product } from "./product";
 
-export const CART_STORAGE_KEY = "shopcart:v1:cart";
-export const FAVORITES_STORAGE_KEY = "shopcart:v1:favorites";
+export const CART_STORAGE_KEY = "shopcart:v2:cart";
+export const FAVORITES_STORAGE_KEY = "shopcart:v2:favorites";
 export const SESSION_STORAGE_KEY = "shopcart:v1:session";
+
+const LEGACY_STORAGE_KEYS = [
+  "shopcart:v1:cart",
+  "shopcart:v1:favorites",
+  SESSION_STORAGE_KEY,
+];
+
+export function discardLegacyStorage(): void {
+  try {
+    for (const key of LEGACY_STORAGE_KEYS) {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // A loja continua funcionando se o navegador bloquear o armazenamento.
+  }
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
 export function isProduct(value: unknown): value is Product {
-  if (!isRecord(value) || !isRecord(value.rating)) return false;
+  if (
+    !isRecord(value) ||
+    !isRecord(value.rating) ||
+    !isRecord(value.category)
+  ) {
+    return false;
+  }
   return (
-    typeof value.id === "number" &&
-    typeof value.title === "string" &&
+    typeof value.id === "string" &&
+    typeof value.slug === "string" &&
+    typeof value.name === "string" &&
     typeof value.description === "string" &&
-    typeof value.category === "string" &&
-    typeof value.categoryLabel === "string" &&
-    typeof value.image === "string" &&
-    typeof value.priceUsd === "number" &&
-    typeof value.priceBrlCents === "number" &&
-    Number.isInteger(value.priceBrlCents) &&
+    typeof value.priceCents === "number" &&
+    Number.isInteger(value.priceCents) &&
+    typeof value.stock === "number" &&
+    typeof value.active === "boolean" &&
+    typeof value.imagePath === "string" &&
     typeof value.rating.rate === "number" &&
-    typeof value.rating.count === "number"
+    typeof value.rating.count === "number" &&
+    typeof value.category.id === "string" &&
+    typeof value.category.name === "string" &&
+    typeof value.category.slug === "string"
   );
 }
 
@@ -38,6 +63,7 @@ export function readStoredArray<T>(
   key: string,
   guard: (value: unknown) => value is T,
 ): T[] {
+  discardLegacyStorage();
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return [];

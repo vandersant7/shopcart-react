@@ -53,8 +53,8 @@ export default function ProductCard({ product }: ProductCardProps) {
       <IconButton
         aria-label={
           favorite
-            ? `Remover ${product.title} dos favoritos`
-            : `Favoritar ${product.title}`
+            ? `Remover ${product.name} dos favoritos`
+            : `Favoritar ${product.name}`
         }
         aria-pressed={favorite}
         onClick={handleToggleFavorite}
@@ -77,13 +77,13 @@ export default function ProductCard({ product }: ProductCardProps) {
         <CardMedia
           component="img"
           height="180"
-          image={product.image}
-          alt={product.title}
+          image={product.imagePath}
+          alt={product.name}
           loading="lazy"
           sx={{ objectFit: "contain", p: 2, backgroundColor: "#f5f5f5" }}
         />
         <CardContent>
-          <Chip label={product.categoryLabel} size="small" sx={{ mb: 1 }} />
+          <Chip label={product.category.name} size="small" sx={{ mb: 1 }} />
           <Typography
             variant="subtitle1"
             fontWeight="bold"
@@ -94,9 +94,9 @@ export default function ProductCard({ product }: ProductCardProps) {
               overflow: "hidden",
               minHeight: "3rem",
             }}
-            title={product.title}
+            title={product.name}
           >
-            {product.title}
+            {product.name}
           </Typography>
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, my: 1 }}>
             <Rating
@@ -110,7 +110,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             </Typography>
           </Box>
           <Typography variant="h6" color="primary" fontWeight="bold">
-            {formatBrlCents(product.priceBrlCents)}
+            {formatBrlCents(product.priceCents)}
           </Typography>
         </CardContent>
       </Link>

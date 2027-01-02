@@ -3,16 +3,23 @@ export interface ProductRating {
   count: number;
 }
 
+export interface ProductCategory {
+  id: string;
+  name: string;
+  slug: string;
+}
+
 export interface Product {
-  id: number;
-  title: string;
+  id: string;
+  slug: string;
+  name: string;
   description: string;
-  category: string;
-  categoryLabel: string;
-  image: string;
+  priceCents: number;
+  stock: number;
+  active: boolean;
+  imagePath: string;
   rating: ProductRating;
-  priceUsd: number;
-  priceBrlCents: number;
+  category: ProductCategory;
 }
 
 export interface CartItem extends Product {
